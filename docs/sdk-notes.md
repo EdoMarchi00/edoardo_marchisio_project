@@ -9,7 +9,7 @@ Points that slowed the work, met while building this site on 2026-12-22 with `@t
 - **Expected:** `finishSignIn()` runs.
 - **Actual:** Next builds the page as static, so its scripts carry no nonce. Chrome refuses all of them (0 of 13 with a nonce) and `finishSignIn()` never runs. In development the page works, because it is rendered for each request.
 - **Fix here:** `export const dynamic = 'force-dynamic'`. The scripts then carry the nonce, 10 of 10.
-- **Whose problem:** Next documents the rule. The quickstart does not mention it, and the failure shows only in production, in a window that should close by itself. Draft in `drafts/issue-callback-nonce.md`.
+- **Whose problem:** Next documents the rule. The quickstart does not mention it, and the failure shows only in production, in a window that should close by itself.
 
 ## 2. `useAiChat` leaves the waiting question to the site
 
