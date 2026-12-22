@@ -6,7 +6,7 @@ A short plan of what you can see tonight from a city balcony or window, computed
 
 *A test run: the page, the tools and the times are real, the answer's words come from a scripted model.*
 
-**Demo:** not deployed yet.
+**Demo:** https://between-roofs.vercel.app
 
 ## The problem
 

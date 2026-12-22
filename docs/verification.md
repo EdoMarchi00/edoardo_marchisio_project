@@ -15,6 +15,8 @@ Production build, on this computer, Chrome 159, Windows 11.
 | axe, WCAG 2.1 A and AA, at 375, 768 and 1440, and with the red screen | No issue |
 | Lighthouse mobile, two runs on the final build | Performance 87 and 99, on a computer in use. Accessibility, best practices, SEO 100 |
 | Frame time while the evening plays, 1440 × 900 | Median 7 ms. With the processor slowed 4 times, 21 ms |
+| The live site on Vercel: browser tests, tool calls, attacks on the tools | 59 of 59, 12 of 12, 130 of 130 |
+| Lighthouse mobile on the live site, two runs | Performance 99 and 99. Accessibility, best practices, SEO 100 |
 | `npm audit` | 0 vulnerabilities |
 
 The keyboard moves the roofs and finds a city. A focused security review of the API routes, the policy and the chat left no open finding.
