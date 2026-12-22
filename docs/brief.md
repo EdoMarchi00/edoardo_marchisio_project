@@ -45,7 +45,7 @@ All read only, on `/api/mcp`, computed on the server from bundled data. No model
 |---|---|---|---|---|
 | `find_city` | Turn a place name into an id | `query` | id, name, country, time zone | 60 characters, 5 results |
 | `estimate_roof` | Turn "two floors taller, 20 m away" into an angle | floors above the eye, distance in metres | degrees, assumption used (3 m a floor) | 0 to 40 floors, 3 to 500 m |
-| `plan_night` | Order what is worth seeing | city id, date, from, to, facing, width, roof height, balcony ceiling, instrument, sky, `max_items`, `exclude` | ordered objects with times, direction, height, reason, id, URL; the Moon; main reasons for exclusion | dates within a year, 1 to 8 objects. In the build, hours are a start time and minutes outside |
+| `plan_night` | Order what is worth seeing | city name or id, date, start time, minutes, facing, five roofs, balcony ceiling, instrument, sky, `max_objects`, `exclude` | ordered objects with times, direction, height, reason, id, URL; the Moon; main reasons for exclusion | dates within a year, 1 to 8 objects. |
 | `check_object` | Say whether one object is visible, and what hides it | object id or name, same view | times, or the obstacle: roof, ceiling, direction, light, Moon; next good date within 60 days | 1 object |
 | `get_object` | Explain one object | object id | what it looks like in that instrument, facts, source, URL | 1 object |
 
@@ -63,9 +63,9 @@ First three questions to get right on the free answers:
 | HYG 4.1 | Stars | CC BY-SA 4.0 |
 | d3-celestial | Constellation lines | BSD 3-Clause |
 | Astronomy Engine 2.1.19 | Sun, Moon, planets, coordinates | MIT |
-| City list | To choose in phase 4, licence to check | - |
+| GeoNames | Cities of 50,000 people or more | CC BY 4.0 |
 
-"What it looks like" texts are written by hand for about 40 objects. That is the real editorial work, and it keeps the answers honest for small instruments.
+"What it looks like" texts are written by hand for 51 objects. That is the real editorial work, and it keeps the answers honest for small instruments.
 
 ## Safety and privacy
 

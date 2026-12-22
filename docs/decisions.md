@@ -16,3 +16,14 @@
 | 2026-12-22 | No telescope photos: each object shows its real star field at 10x50 width | A photo promises what binoculars do not show |
 | 2026-12-22 | Red screen in both directions | The page is used outside, in the dark |
 | 2026-12-22 | Skipped the random direction step and PRODUCT.md of `impeccable` | The request asks for two directions born from the content, and `brief.md` holds the product facts |
+| 2026-12-22 | **Direction chosen by Edoardo: A, Facades** | The interface is the building |
+| 2026-12-22 | Five roofs instead of one height | A street is not flat, and the sides decide what enters |
+| 2026-12-22 | A start and a duration instead of two times | No plan that ends before it starts, also past midnight |
+| 2026-12-22 | `plan_night` takes a city name, not only an id | One call fewer for a weak model |
+| 2026-12-22 | Own interface with `useAiChat` | The answer is the page changing, and the changes need an Undo |
+| 2026-12-22 | Dark only, with a red screen | It is used at night |
+| 2026-12-22 | Cities from GeoNames, 50,000 people or more | CC BY 4.0, and small enough to search in memory |
+| 2026-12-22 | Every page is rendered for each request | The policy uses a nonce, which a static page cannot carry |
+| 2026-12-22 | The chat starts again when the account changes | One account must not receive another's questions |
+| 2026-12-22 | Deploy instructions for Vercel, **not Cloudflare, as Edoardo asked** | The code already reads the headers Vercel sets |
+| 2026-12-22 | One issue draft, not two | The second point is a missing convenience, not a bug |
