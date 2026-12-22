@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { checkObject, clock, findObject, getObject, instant, nightOf, objects, placeOf, planNight, roofAngle } from '@/lib/sky/engine';
 import { changesBetween, exampleView, fromQuery, toQuery, TURIN, validDate, type View } from '@/lib/sky/view';
 
-const night: View = { ...exampleView('2026-12-22'), roofs: [34, 15, 17, 14, 38] };
+const night: View = { ...exampleView('2026-12-22'), start: '18:30', roofs: [34, 15, 17, 14, 38] };
 
 describe('positions', () => {
   it('agrees with Astronomy Engine on a star of date, within a tenth of a degree', () => {

@@ -6,6 +6,9 @@ import type { PlanOptions } from '@/lib/sky/engine';
 import { directionName, fromQuery, type City, type View } from '@/lib/sky/view';
 
 export interface PlanFromChat { view: View; options: PlanOptions }
+/** What the chat is doing to the buildings, for the scene to show while it happens. */
+export type Work = { measured: number } | { raising: number[] };
+const ROOF_FIELDS: Record<string, number[]> = { roof_left: [0, 1], roof_across: [2], roof_right: [3, 4] };
 const TIED = new Set(['plan_night', 'check_object']);
 
 /** Drops what small models send for "nothing": null, empty text, empty lists. */
@@ -21,7 +24,7 @@ export function pageArguments(name: string, { view, options }: PlanFromChat): Re
   };
 }
 
-export function tieToPage(source: ToolSource, readPage: () => PlanFromChat, onPlan: (plan: PlanFromChat) => void): ToolSource {
+export function tieToPage(source: ToolSource, readPage: () => PlanFromChat, onPlan: (plan: PlanFromChat) => void, onWork?: (work: Work) => void): ToolSource {
   return {
     async listTools(options) {
       const tools = await source.listTools(options);
@@ -34,7 +37,14 @@ export function tieToPage(source: ToolSource, readPage: () => PlanFromChat, onPl
     },
     async callTool(name, args, options) {
       const complete = TIED.has(name) ? said({ ...pageArguments(name, readPage()), ...said(args) }) : said(args);
+      // Only what the model named, so a building lights up because the visitor spoke of it.
+      const raising = name === 'plan_night' ? Object.keys(said(args)).flatMap((field) => ROOF_FIELDS[field] ?? []) : [];
+      if (raising.length) onWork?.({ raising });
       const result = await source.callTool(name, complete, options);
+      if (name === 'estimate_roof' && typeof result === 'string' && !isToolError(result) && !options?.signal?.aborted) {
+        const degrees = /"degrees":(\d+)/.exec(result)?.[1];
+        if (degrees) onWork?.({ measured: Number(degrees) });
+      }
       if (name !== 'plan_night' || typeof result !== 'string' || isToolError(result) || options?.signal?.aborted) return result;
       try {
         const { apply, ...forModel } = JSON.parse(result) as { apply: { query: string; city: City; max: number; exclude: string[] } };

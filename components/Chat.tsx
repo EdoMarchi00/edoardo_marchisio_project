@@ -5,13 +5,13 @@ import { AiConnect, answeringState } from '@tensorpass/aiconnect';
 import { AiConnectProvider, builtInMessages, useAiChat, useAiConnect } from '@tensorpass/aiconnect-react';
 import '@tensorpass/aiconnect-react/styles.css';
 import { chatPolicy } from '@/lib/ai/chatPolicy.mjs';
-import { tieToPage, type PlanFromChat } from '@/lib/ai/viewTools';
+import { tieToPage, type PlanFromChat, type Work } from '@/lib/ai/viewTools';
 import type { Missing } from '@/lib/sky/engine';
 import type { Change } from '@/lib/sky/view';
 import { ChatView, type Gate } from './ChatView';
 
 interface Props {
-  readPage: () => PlanFromChat; onPlan: (plan: PlanFromChat) => void; onAsk: () => void; changes: Change[] | null; onUndo: () => void;
+  readPage: () => PlanFromChat; onPlan: (plan: PlanFromChat) => void; onWork: (work: Work) => void; onAsk: () => void; changes: Change[] | null; onUndo: () => void;
   draft: { text: string; count: number }; today: string; missing: Missing[];
 }
 
@@ -42,9 +42,9 @@ function siteTools() {
 
 const FREE_ENDED = new Set(['free_used', 'free_busy', 'free_refused']);
 
-function Conversation({ readPage, onPlan, onAsk, changes, onUndo, draft, today, missing }: Props) {
+function Conversation({ readPage, onPlan, onWork, onAsk, changes, onUndo, draft, today, missing }: Props) {
   const { client, state, openPicker } = useAiConnect();
-  const tools = useMemo(() => tieToPage(siteTools(), readPage, onPlan), [readPage, onPlan]);
+  const tools = useMemo(() => tieToPage(siteTools(), readPage, onPlan, onWork), [readPage, onPlan, onWork]);
   const [system] = useState(() => `${chatPolicy.instructions}\n\nToday is ${new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' }).format(new Date(today))} ${today}.`);
   const { turns, send, stop, reset, dropFailedTurn, busy, error, refusal, failure, linkAllowed } = useAiChat({ system, tools, guards: chatPolicy, toolImages: false });
 

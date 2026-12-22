@@ -12,12 +12,12 @@ const down = (altitude: number) => percent(1 - altitude / TOP);
 const NO_PATH: [number, number][] = [];
 
 interface Props {
-  view: View; plan: Plan; time: number | null; instant: boolean; playing: boolean; red: boolean; pointed: string | null;
+  view: View; plan: Plan; time: number | null; instant: boolean; playing: boolean; red: boolean; pointed: string | null; measured: number | null; raising: number[];
   onTime: (time: number, instant?: boolean) => void; onPlay: (playing: boolean) => void; onRoof: (index: number, by: number) => void; onLive: (ids: string) => void;
 }
 
 // Positions are shares of the scene, so everything holds at any width.
-export function Scene({ view, plan, time, instant, playing, red, pointed, onTime, onPlay, onRoof, onLive }: Props) {
+export function Scene({ view, plan, time, instant, playing, red, pointed, measured, raising, onTime, onPlay, onRoof, onLive }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const { city } = view;
   const { fromAt, toAt, stops } = plan;
@@ -50,7 +50,10 @@ export function Scene({ view, plan, time, instant, playing, red, pointed, onTime
     const [azimuth, altitude] = placeOf(object, city, new Date(now));
     const x = across(turned, azimuth);
     if (x < 0.01 || x > 0.99 || altitude < 1 || altitude > TOP - 1) return [];
-    return [{ item, x, altitude, y: altitude - steps[item.id], radius: object.kind === 'moon' ? 15 : Math.min(26, 8 + (object.size ?? 0) / 14) }];
+    // The label goes to the side where no building covers it.
+    const covered = (at: number) => at < 0 || at > 1 || altitude - 1 < view.roofs[EDGES.findLastIndex((edge) => edge <= at)];
+    const left = x > 0.86 || (covered(x + 0.12) && !covered(x - 0.12));
+    return [{ item, x, left, altitude, y: altitude - steps[item.id], radius: object.kind === 'moon' ? 15 : Math.min(26, 8 + (object.size ?? 0) / 14) }];
   });
 
   const path = useMemo((): [number, number][] => {
@@ -72,12 +75,22 @@ export function Scene({ view, plan, time, instant, playing, red, pointed, onTime
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
   }, []);
 
+  // On a phone, bring the building the chat is raising into sight.
+  const first = raising[0];
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box || first === undefined) return;
+    box.scrollTo({ left: (EDGES[first] + EDGES[raising[raising.length - 1] + 1]) / 2 * box.scrollWidth - box.clientWidth / 2, behavior: 'smooth' });
+  }, [first, raising]);
+
   // Light and clock change in steps: the eye does not follow a finer one.
   const step = now === null ? null : Math.floor(now / 300_000) * 300_000;
   const at = step === null ? null : clock(new Date(Math.max(step, fromAt)), city.tz);
   const dusk = useMemo(() => (step === null ? 1 : duskOf(city, new Date(step))), [city, step]);
   const phase = useMemo(() => (step === null ? 0 : Astronomy.MoonPhase(new Date(step))), [step]);
   const hour = at ? Number(at.slice(0, 2)) + Number(at.slice(3)) / 60 : 18;
+
+  const quarter = Math.floor(hour * 4) / 4;
 
   return (
     <section className="scene" aria-labelledby="scene-title">
@@ -103,16 +116,17 @@ export function Scene({ view, plan, time, instant, playing, red, pointed, onTime
             <div className="dusk" style={{ opacity: dusk }} />
             <Sky view={view} facing={facing} now={now} path={path} red={red} />
             <svg className="marks" aria-hidden="true">
-              {marks.map(({ item, x, altitude, y, radius }) => (
+              {marks.map(({ item, x, left, altitude, y, radius }) => (
                 <g key={item.id} className={item.id === pointed ? 'pointed' : undefined}>
                   {item.kind === 'moon'
                     ? <svg x={percent(x)} y={down(altitude)} overflow="visible"><circle r={radius} className="moon-dark" /><path d={moonPath(phase, radius, city.lat)} className="moon" /></svg>
                     : <circle cx={percent(x)} cy={down(altitude)} r={radius} className="ring" />}
-                  <text x={percent(x)} y={down(y)} dx={x > 0.86 ? -radius - 8 : radius + 8} dy="5" textAnchor={x > 0.86 ? 'end' : 'start'}>{item.name} <tspan>{item.time}</tspan></text>
+                  <text x={percent(x)} y={down(y)} dx={left ? -radius - 8 : radius + 8} dy="5" textAnchor={left ? 'end' : 'start'}>{item.name} <tspan>{item.time}</tspan></text>
                 </g>
               ))}
             </svg>
-            {ROOF_NAMES.map((name, index) => <Building key={name} index={index} height={view.roofs[index]} hour={hour} />)}
+            {ROOF_NAMES.map((name, index) => <Building key={name} index={index} height={view.roofs[index]} hour={quarter} marked={raising.includes(index)} />)}
+            {measured !== null && <div className="measure" aria-hidden="true" style={{ '--height': measured / TOP } as React.CSSProperties}><span>Measured: {measured}°</span></div>}
           </div>
           <div className="ground" aria-hidden="true">{[-45, 0, 45].map((turn) => <span key={turn} style={{ left: percent(turn / WIDTH + 0.5) }}>{directionName(view.facing + turn)}</span>)}</div>
           {ROOF_NAMES.map((name, index) => <Picker key={name} index={index} name={name} height={view.roofs[index]} onRoof={onRoof} />)}
@@ -133,8 +147,8 @@ function moonPath(phase: number, radius: number, latitude: number): string {
 const place = (index: number) => ({ left: percent(EDGES[index]), width: percent(EDGES[index + 1] - EDGES[index]) });
 const KEYS: Record<string, number> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5, Home: -MAX_ROOF, End: MAX_ROOF };
 
-const Building = memo(function Building({ index, height, hour }: { index: number; height: number; hour: number }) {
-  return <div className="roof" style={{ ...place(index), '--height': height / TOP, '--turn': index } as React.CSSProperties}><Windows seed={index} hour={hour} /></div>;
+const Building = memo(function Building({ index, height, hour, marked }: { index: number; height: number; hour: number; marked: boolean }) {
+  return <div className={marked ? 'roof marked' : 'roof'} style={{ ...place(index), '--height': height / TOP, '--turn': index } as React.CSSProperties}><Windows seed={index} hour={hour} /></div>;
 });
 
 // It stays at street level while the building grows behind it, so the arrow never leaves the pointer.

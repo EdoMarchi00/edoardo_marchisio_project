@@ -83,6 +83,12 @@ input[type='range'] { width: 100%; height: 32px; accent-color: var(--lamp); curs
 .view tspan { fill: var(--lamp); }
 /* Each building is a full tower behind the street. Its height is how far it has come up. */
 .roof { position: absolute; top: 0; height: 100%; background: var(--wall); box-shadow: 0 84px 0 var(--wall); transform: translateY(calc((1 - var(--height)) * 100%)); transition: transform .55s var(--out); animation: rise 1.1s var(--out) backwards; animation-delay: calc(var(--turn) * 90ms); }
+/* The chat measures a roof: a line at that height. The building it names lights its edge, waits a moment and grows to it. */
+.roof::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--lamp); opacity: 0; transition: opacity .3s; }
+.marked { transition-duration: 1.1s; transition-delay: .45s; }
+.marked::before { opacity: 1; }
+.measure { position: absolute; z-index: 1; inset: 0; transform: translateY(calc((1 - var(--height)) * 100%)); border-top: 2px dashed var(--lamp); animation: rise .9s var(--out) backwards; pointer-events: none; }
+.measure span { position: absolute; left: 50%; top: -34px; transform: translateX(-50%); padding: 3px 9px; border-radius: 4px; background: var(--wall); color: var(--lamp); font-size: 14px; font-weight: 600; white-space: nowrap; }
 @keyframes rise { from { transform: translateY(112%); } }
 .neighbours { position: absolute; inset: 14px 14px 0; overflow: hidden; display: grid; grid-template-columns: repeat(auto-fill, 14px); gap: 16px 24px; justify-content: space-between; align-content: start; }
 .neighbours i { height: 20px; background: var(--wall-2); transition: background-color .5s; }
@@ -217,6 +223,9 @@ input[type='range'] { width: 100%; height: 32px; accent-color: var(--lamp); curs
   .out { grid-template-columns: 1fr; gap: 14px; }
   .out dl { grid-template-columns: 1fr; }
 }
+/* A window of the plan grows into the object's page, and back. */
+::view-transition-group(.window) { animation-duration: .55s; animation-timing-function: var(--out); }
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }

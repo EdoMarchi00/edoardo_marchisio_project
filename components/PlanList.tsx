@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, ViewTransition } from 'react';
 import type { Plan } from '@/lib/sky/engine';
 import type { View } from '@/lib/sky/view';
 import { Field } from './Field';
@@ -38,7 +38,7 @@ export function PlanList({ view, plan, sources, shown, live, onPoint, onTime, on
       <ol className="windows">
         {plan.stops.map((stop) => (
           <li key={stop.id} className={live.split(' ').includes(stop.id) ? 'live' : undefined} onPointerEnter={() => onPoint(stop.id)} onPointerLeave={() => onPoint(null)} onFocus={() => onPoint(stop.id)} onBlur={() => onPoint(null)}>
-            <Field id={stop.id} view={view} time={stop.at} />
+            <ViewTransition name={`window-${stop.id}`} share="window" default="none"><Field id={stop.id} view={view} time={stop.at} /></ViewTransition>
             <button type="button" className="time" aria-pressed={shown === stop.at} onClick={() => onTime(stop.at)}><span className="hidden">Show the sky at </span>{stop.time}</button>
             <h3><Link href={`/object/${stop.id}`} prefetch={false}>{stop.name}</Link></h3>
             <p>{stop.look}</p>

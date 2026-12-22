@@ -40,7 +40,7 @@ export const DURATIONS = [60, 120, 210, 300, 420];
 
 export const TURIN: City = { id: 3165524, name: 'Turin', country: 'Italy', lat: 45.07, lon: 7.687, tz: 'Europe/Rome' };
 export const exampleView = (date: string): View => ({
-  city: TURIN, date, start: '18:30', minutes: 210, facing: 135, roofs: [8, 6, 7, 5, 8], ceiling: 64, instrument: 'binoculars', light: 'city',
+  city: TURIN, date, start: 'dusk', minutes: 210, facing: 135, roofs: [8, 6, 7, 5, 8], ceiling: 64, instrument: 'binoculars', light: 'city',
 });
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -96,7 +96,8 @@ export function changesBetween(before: View, after: View): Change[] {
   const add = (label: string, from: string, to: string) => { if (from !== to) changes.push({ label, from, to }); };
   add('City', before.city.name, after.city.name);
   add('Night', before.date, after.date);
-  add('Start', before.start, after.start);
+  const start = (text: string) => (text === 'dusk' ? 'Dusk' : text);
+  add('Start', start(before.start), start(after.start));
   add('Time outside', duration(before.minutes), duration(after.minutes));
   add('Facing', directionName(before.facing), directionName(after.facing));
   ROOF_NAMES.forEach((name, index) => add(name[0].toUpperCase() + name.slice(1), `${before.roofs[index]}°`, `${after.roofs[index]}°`));

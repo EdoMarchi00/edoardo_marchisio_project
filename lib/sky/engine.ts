@@ -1,4 +1,4 @@
-// The astronomy. Runs in the browser while a roof is dragged, and on the server for the MCP tools.
+// The astronomy. Runs in the browser while a roof moves, and on the server for the MCP tools.
 // No model takes part: every time and height on the page comes from here.
 import * as Astronomy from 'astronomy-engine';
 import objectsJson from '@/data/objects.json';
@@ -95,12 +95,12 @@ export function equatorOf(object: SkyObject, city: City, date: Date): [number, n
 }
 
 // The gap -----------------------------------------------------------------------------------------
-/** How far across the view an azimuth falls: 0 is the left edge, 1 the right one, outside that is not in view. */
 /** How much daylight is left: 1 while the Sun is 6° down, 0 once it is 18° down. */
 export function duskOf(city: City, date: Date): number {
   const [, altitude] = bodyPlace(Astronomy.Body.Sun, city, date);
   return Math.min(1, Math.max(0, (altitude + 18) / 12));
 }
+/** How far across the view an azimuth falls: 0 is the left edge, 1 the right one, outside that is not in view. */
 export function across(view: View, azimuth: number): number {
   return ((azimuth - view.facing + 540) % 360 - 180) / WIDTH + 0.5;
 }
@@ -118,9 +118,14 @@ function blockedBy(view: View, [azimuth, altitude]: Place): Block | null {
 
 // The night ---------------------------------------------------------------------------------------
 export interface Night { from: number; to: number; dusk: number; dawn: number; startsLate: boolean }
-/** When the plan runs. Null when it never gets dark in the hours asked for. */
-export function nightOf(view: View): Night | null {
-  const { city, date } = view;
+// Dusk and dawn take a search, and a press on a roof changes neither.
+let dark: { key: string; hours: [from: number, to: number] | null } | null = null;
+function darkHours({ city, date }: View): [from: number, to: number] | null {
+  const key = [city.lat, city.lon, city.tz, date].join();
+  if (dark?.key !== key) dark = { key, hours: searchDark(city, date) };
+  return dark.hours;
+}
+function searchDark(city: City, date: string): [from: number, to: number] | null {
   const observer = observerOf(city);
   const noon = instant(date, '12:00', city.tz);
   const dusk = Astronomy.SearchAltitude(Astronomy.Body.Sun, observer, -1, noon, 1, DUSK)?.date.getTime();
@@ -129,6 +134,14 @@ export function nightOf(view: View): Night | null {
   if (dusk === undefined && !alwaysDark) return null;
   const darkFrom = dusk ?? noon.getTime();
   const darkTo = Astronomy.SearchAltitude(Astronomy.Body.Sun, observer, 1, new Date(darkFrom + MINUTE), 1, DUSK)?.date.getTime() ?? noon.getTime() + 86400e3;
+  return [darkFrom, darkTo];
+}
+/** When the plan runs. Null when it never gets dark in the hours asked for. */
+export function nightOf(view: View): Night | null {
+  const { city, date } = view;
+  const hours = darkHours(view);
+  if (!hours) return null;
+  const [darkFrom, darkTo] = hours;
   const wanted = view.start === 'dusk' ? toStep(darkFrom, Math.ceil)
     : instant(Number(view.start.slice(0, 2)) < 12 ? addDays(date, 1) : date, view.start, city.tz).getTime();
   const from = Math.max(wanted, toStep(darkFrom, Math.ceil));
@@ -152,7 +165,7 @@ export const moonLit = (time: number) => Astronomy.Illumination(Astronomy.Body.M
 type Reason = Block | Weak | 'moon';
 interface Sample { time: number; place: Place; reason: Reason | null }
 
-// Dragging a roof changes what hides an object, never where it is, so the last night's positions are kept.
+// Moving a roof changes what hides an object, never where it is, so the last night's positions are kept.
 let kept: { key: string; steps: { time: number; places: Map<string, Place>; moonUp: boolean }[] } | null = null;
 function positions(view: View, start: number, end: number) {
   const key = [view.city.id, view.city.lat, view.city.lon, start, end].join();

@@ -56,7 +56,7 @@ All are read only, over public data, with bounded inputs, a 16 KB body and 60 re
 - **Own interface, not a module.** The chat uses `useAiChat`, because the answer is the page changing. Every state is drawn at `/dev/chat-states` in development.
 - **One line says who answers and who pays**, and it changes with the account.
 - **No photos of nebulae.** Each window shows the real star field at the width of 10×50 binoculars. A photo would promise what binoculars do not show.
-- **Only what moves at night moves.** The sky turns, daylight goes, the neighbours' windows light up and go dark, and each object's window is lit while it is in your gap. "Play the evening" runs it all. With reduced motion set in the system, the page changes without animation.
+- **Only what moves at night moves.** The sky turns, daylight goes, the neighbours' windows light up and go dark, and each object's window is lit while it is in your gap. "Play the evening" runs it all. When the chat measures a roof, a line shows the height and the building you spoke of grows to it. A window of the plan grows into the object's page. With reduced motion set in the system, the page changes without animation.
 - **A red screen**, because the page is used outside in the dark.
 
 The full log is in [docs/decisions.md](docs/decisions.md), and what slowed me down in the SDK is in [docs/sdk-notes.md](docs/sdk-notes.md).

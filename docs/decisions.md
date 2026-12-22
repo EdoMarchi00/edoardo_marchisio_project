@@ -32,3 +32,7 @@
 | 2026-12-22 | The chat sits under the controls, **as Edoardo asked** | A long conversation scrolls inside its box, so the sky stays near |
 | 2026-12-22 | Motion only for what moves in an evening | It shows how the gap works. No endless movement: it runs on arrival, on a change, or on Play |
 | 2026-12-22 | The sky is a canvas | A few hundred stars are drawn again on every frame |
+| 2026-12-22 | The example starts at dusk | The first thing a visitor sees is daylight turning into night |
+| 2026-12-22 | The scene shows the chat's work: a line at the measured height, then the building lights its edge and grows | It lights only buildings the model named in the call. The estimate names none, so the line crosses the whole view |
+| 2026-12-22 | A window of the plan grows into the object's page | React's own view transitions, no library. The way back opens the visitor's view, no longer the example |
+| 2026-12-22 | The server sends the first plan | The browser calculated it again on arrival, about 300 ms on a slow phone |

@@ -49,6 +49,11 @@ const lines = [];
 const check = (name, ok, detail = '') => { lines.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : `  ${detail}`}`); if (!ok) failures.push(name); };
 
 const browser = await chromium.launch({ channel: 'chrome' });
+// Pages load a few at a time, so a busy machine does not turn into failed waits.
+let loading = 0;
+const queue = [];
+const enter = async () => { if (loading >= 3) await new Promise((next) => queue.push(next)); loading += 1; };
+const leave = () => { loading -= 1; queue.shift()?.(); };
 async function open(path, setup, viewport = { width: 1440, height: 900 }) {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce', bypassCSP: false });
   const page = await context.newPage();
@@ -57,15 +62,18 @@ async function open(path, setup, viewport = { width: 1440, height: 900 }) {
   page.on('console', (message) => { const { url } = message.location(); if (message.type() === 'error' && !url.endsWith('/api/mcp')) page.errors.push(message.text()); });
   page.on('pageerror', (error) => page.errors.push(error.message));
   if (setup) await page.addInitScript(wallet, { scripts: {}, ...setup });
-  await page.goto(BASE + path);
-  if (path.startsWith('/?') || path === '/') await page.waitForSelector('.chat .main:not([disabled])');
+  await enter();
+  try {
+    await page.goto(BASE + path);
+    if (path.startsWith('/?') || path === '/') await page.waitForSelector('.chat .main:not([disabled])');
+  } finally { leave(); }
   return page;
 }
 const ask = async (page, text) => { await page.fill('.box textarea', text); await page.click('.box button'); };
 const across = (page) => page.getAttribute(ACROSS, 'aria-valuenow');
 const settled = (page) => page.waitForFunction(() => document.querySelector('.turns')?.getAttribute('aria-busy') === 'false');
 const ACROSS = '[role=spinbutton][aria-label^="Building across"]';
-const EVENING = '/?d=2026-12-22&r=34.15.11.14.38';
+const EVENING = '/?d=2026-12-22&s=18:30&r=34.15.11.14.38';
 
 const scenarios = {
   async 'a view in words changes the page'() {
@@ -81,6 +89,8 @@ const scenarios = {
     check('the question waits while the wallet asks for approval', await page.isVisible('.turns .ask'));
     await page.waitForSelector('.answer a');
     await settled(page);
+    check('the scene shows what was measured', (await page.innerText('.measure')).includes('17°'));
+    check('the building the visitor named lights up, and only that one', (await page.locator('.roof.marked').count()) === 1);
     check('the roof across moved to 17 degrees', await across(page) === '17', await across(page));
     check('fields the model sent empty kept the page\'s value', (await page.inputValue('input[type=date]')) === '2026-12-22');
     check('the instrument changed', (await page.inputValue('.controls .wide select')) === 'telescope');
@@ -237,15 +247,56 @@ scenarios['the return from signing in'] = async () => {
   return page;
 };
 
+// On its own, after the others: with motion on, a busy machine would skip the frames it looks at.
+const motion = async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10_000);
+  page.errors = [];
+  page.on('console', (message) => { if (message.type() === 'error') page.errors.push(message.text()); });
+  page.on('pageerror', (error) => page.errors.push(error.message));
+  await page.addInitScript(() => {
+    window.grown = [];
+    const start = document.startViewTransition;
+    document.startViewTransition = function (...args) {
+      const run = start.apply(document, args);
+      run.ready.then(() => window.grown.push(document.getAnimations().map((item) => item.effect.pseudoElement).filter((name) => name?.includes('group(window')).join(' ')), () => {});
+      return run;
+    };
+  });
+  await page.goto(BASE + '/?d=2026-12-22&r=8.6.17.5.8');
+  await page.waitForSelector('.chat .main:not([disabled])');
+  check('the evening starts at dusk', (await page.inputValue('.controls label:has-text("From") select')) === 'dusk');
+  const light = () => page.evaluate(() => Number(document.querySelector('.dusk').style.opacity));
+  const first = await light();
+  await page.waitForTimeout(4000);
+  check('daylight goes as the sky arrives', first > 0.3 && await light() < first, `${first} ${await light()}`);
+  await page.click('[aria-label="Raise the building on the right"]');
+  await page.waitForTimeout(500);
+  check('a change of the plan starts no page transition', (await page.evaluate(() => window.grown.length)) === 0);
+  await page.click('.windows a[href="/object/pleiades"]');
+  await page.waitForSelector('.page h1');
+  await page.waitForFunction(() => window.grown.length > 0);
+  check('the window grows into the page', (await page.evaluate(() => window.grown.join())).includes('window-pleiades'), await page.evaluate(() => window.grown.join()));
+  await page.waitForTimeout(700);
+  await page.click('text=See if it crosses your gap');
+  await page.waitForSelector('.windows');
+  check('the way back keeps the visitor\'s roofs', await across(page) === '17' && (await page.getAttribute('[aria-label^="Building on the right"]', 'aria-valuenow')) === '7');
+  return page;
+};
+
 const started = Date.now();
-await Promise.all(Object.entries(scenarios).map(async ([name, run]) => {
+const perform = async ([name, run]) => {
   try {
     const page = await run();
     check(`no error in the console: ${name}`, !page.errors.length, page.errors.join('\n        ').slice(0, 900));
   } catch (error) {
     check(name, false, String(error).slice(0, 700));
   }
-}));
+};
+await Promise.all(Object.entries(scenarios).map(perform));
+for (const context of browser.contexts()) await context.close();
+await perform(['motion on', motion]);
 await browser.close();
 console.log(lines.join('\n'), `\n\n${lines.length - failures.length}/${lines.length} checks in ${Math.round((Date.now() - started) / 1000)} s`);
 process.exit(failures.length ? 1 : 0);
