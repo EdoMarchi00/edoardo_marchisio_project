@@ -1,0 +1,14 @@
+[
+  { "tool": "plan_night", "args": {}, "expect": "results" },
+  { "tool": "plan_night", "args": { "city": "Paris, France", "date": "2027-01-15", "facing": "south", "roof_across": 17, "instrument": "binoculars" }, "expect": "results" },
+  { "tool": "plan_night", "args": { "minutes": 60, "max_objects": 3, "exclude": ["Moon"] }, "expect": "results" },
+  { "tool": "plan_night", "args": { "city": "Nowhereville" }, "expect": "error" },
+  { "tool": "plan_night", "args": { "date": "2027-02-31" }, "expect": "error" },
+  { "tool": "check_object", "args": { "object": "Andromeda" }, "expect": "results" },
+  { "tool": "check_object", "args": { "object": "Betelgeuse", "instrument": "eye" }, "expect": "results" },
+  { "tool": "check_object", "args": { "object": "Planet Nine" }, "expect": "error" },
+  { "tool": "get_object", "args": { "object": "M45" }, "expect": "results" },
+  { "tool": "estimate_roof", "args": { "floors_above": 2, "distance_m": 20 }, "expect": "results" },
+  { "tool": "find_city", "args": { "query": "London" }, "expect": "results" },
+  { "tool": "find_city", "args": { "query": "Nowhereville" }, "expect": "empty" }
+]
