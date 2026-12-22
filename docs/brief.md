@@ -45,7 +45,7 @@ All read only, on `/api/mcp`, computed on the server from bundled data. No model
 |---|---|---|---|---|
 | `find_city` | Turn a place name into an id | `query` | id, name, country, time zone | 60 characters, 5 results |
 | `estimate_roof` | Turn "two floors taller, 20 m away" into an angle | floors above the eye, distance in metres | degrees, assumption used (3 m a floor) | 0 to 40 floors, 3 to 500 m |
-| `plan_night` | Order what is worth seeing | city id, date, from, to, facing, width, roof height, balcony ceiling, instrument, sky, `max_items`, `exclude` | ordered objects with times, direction, height, reason, id, URL; the Moon; main reasons for exclusion | dates within a year, 1 to 8 objects |
+| `plan_night` | Order what is worth seeing | city id, date, from, to, facing, width, roof height, balcony ceiling, instrument, sky, `max_items`, `exclude` | ordered objects with times, direction, height, reason, id, URL; the Moon; main reasons for exclusion | dates within a year, 1 to 8 objects. In the build, hours are a start time and minutes outside |
 | `check_object` | Say whether one object is visible, and what hides it | object id or name, same view | times, or the obstacle: roof, ceiling, direction, light, Moon; next good date within 60 days | 1 object |
 | `get_object` | Explain one object | object id | what it looks like in that instrument, facts, source, URL | 1 object |
 

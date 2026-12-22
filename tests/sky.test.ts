@@ -9,11 +9,11 @@ describe('positions', () => {
   it('agrees with Astronomy Engine on a star of date, within a tenth of a degree', () => {
     const date = new Date('2026-12-22T20:00:00Z');
     const observer = new Astronomy.Observer(TURIN.lat, TURIN.lon, 0);
-    const rigel = getObject('betelgeuse')!;
-    Astronomy.DefineStar(Astronomy.Body.Star1, rigel.ra!, rigel.dec!, 1000);
+    const star = getObject('betelgeuse')!;
+    Astronomy.DefineStar(Astronomy.Body.Star1, star.ra!, star.dec!, 1000);
     const { ra, dec } = Astronomy.Equator(Astronomy.Body.Star1, date, observer, true, true);
     const reference = Astronomy.Horizon(date, observer, ra, dec, '');
-    const [azimuth, altitude] = placeOf(rigel, TURIN, date);
+    const [azimuth, altitude] = placeOf(star, TURIN, date);
     expect(azimuth).toBeCloseTo(reference.azimuth, 1);
     expect(altitude).toBeCloseTo(reference.altitude, 1);
   });
@@ -35,6 +35,7 @@ describe('the plan', () => {
     expect(plan.from).toBe('18:30');
     expect(plan.to).toBe('22:00');
     expect(plan.moon.lit).toBe(97);
+    for (const stop of plan.stops) expect(stop.fromAt <= stop.at && stop.at <= stop.untilAt).toBe(true);
     expect(plan.stops.map((stop) => stop.at)).toEqual([...plan.stops.map((stop) => stop.at)].sort((a, b) => a - b));
     expect(plan.stops.map((stop) => stop.id)).toEqual(expect.arrayContaining(['moon', 'pleiades', 'orion-nebula', 'saturn']));
   });

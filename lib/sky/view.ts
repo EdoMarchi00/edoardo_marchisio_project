@@ -28,6 +28,7 @@ export const EDGES = [0, 0.15, 0.37, 0.64, 0.76, 1];
 export const ROOF_NAMES = ['building on the far left', 'building on the left', 'building across', 'building on the right', 'building on the far right'];
 export const ACROSS = 2;
 export const MAX_ROOF = 55;
+/** The highest altitude the scene draws. */
 export const TOP = 66;
 
 export const DIRECTIONS: [number, string][] = [

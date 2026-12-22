@@ -196,7 +196,7 @@ function trackAll(view: View, night: Night, list: SkyObject[], step = STEP) {
 // The plan ----------------------------------------------------------------------------------------
 export interface Stop {
   id: string; name: string; kind: SkyObject['kind']; time: string; at: number; azimuth: number; altitude: number;
-  direction: string; height: string; look: string; where: string; from: string; until: string;
+  direction: string; height: string; look: string; where: string; from: string; until: string; fromAt: number; untilAt: number;
 }
 export interface Missing { id: string; name: string; reason: Reason | 'time'; why: string }
 export interface Plan {
@@ -309,6 +309,7 @@ export function planNight(view: View, { max = 5, exclude = [] }: PlanOptions = {
       id: object.id, name: object.name, kind: object.kind, time: say(time), at: time, azimuth: Math.round(azimuth), altitude: Math.round(altitude),
       direction: directionName(azimuth), height: heightWords(altitude), look: lookOf(object, view.instrument)![1],
       where: whereWords(view, night, samples, time), from: say(samples[first].time), until: say(samples[last].time),
+      fromAt: samples[first].time, untilAt: samples[last].time,
     }];
   });
   const chosen = new Set(stops.map((stop) => stop.id));
