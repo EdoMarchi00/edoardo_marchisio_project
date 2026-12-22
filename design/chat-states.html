@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chat states, both directions</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Big+Shoulders+Display:wght@800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}body{font-variant-numeric:tabular-nums}
+.set{padding:36px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:36px 32px;align-items:start}
+.set>h1{grid-column:1/-1}
+.A{background:#1b1412;color:#f4e7d3;font:400 15px/1.5 "Hanken Grotesk",sans-serif;--m:#bda893;--r:#4a3830;--k:#ffbe5c;--ki:#241503;--f:#0b1f31;--fe:#8d725f;--rad:4px;--h:800 28px/1 "Big Shoulders Display",sans-serif}
+.B{background:#fff;color:#14130c;font:400 15px/1.5 Archivo,sans-serif;--m:#56554d;--r:#c9c8c0;--k:#0b4a8f;--ki:#fff;--f:#fff;--fe:#14130c;--rad:0;--h:800 28px/1 Archivo,sans-serif}
+.B h1,.B h3{font-stretch:75%}
+h1{font:var(--h);font-size:40px}
+h2{font-size:14px;font-weight:600;color:var(--m);margin-bottom:10px}
+.c{border:1px solid var(--r);border-radius:var(--rad);padding:20px;display:grid;gap:13px;min-height:390px;align-content:start}
+h3{font:var(--h)}.s{color:var(--m);font-size:13px;line-height:1.45}
+.q{font-weight:600}
+button{font:inherit;font-weight:600;min-height:44px;padding:9px 14px;border-radius:var(--rad);cursor:pointer;background:none;color:inherit;border:1px solid var(--fe);text-align:left}
+button.p{background:var(--k);color:var(--ki);border-color:var(--k);text-align:center}
+:focus-visible{outline:2px solid var(--k);outline-offset:3px}
+.f{border:1px solid var(--fe);background:var(--f);border-radius:var(--rad);padding:10px 12px;min-height:44px;color:var(--m)}
+.t{display:flex;gap:9px;align-items:center;font-size:14px;color:var(--m)}
+.t svg{flex:none}.run{animation:p 1.4s ease-in-out infinite}@keyframes p{50%{opacity:.3}}
+@media (prefers-reduced-motion:reduce){.run{animation:none}}
+@media (max-width:480px){.set{padding:24px 16px;grid-template-columns:1fr}}
+</style></head><body>
+<script>
+const ok='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>',dot='<svg class="run" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" style="fill:var(--k)"/></svg>',stop='<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7" fill="currentColor"/></svg>';
+const q=t=>`<p class="q">${t}</p>`,t=(i,x)=>`<p class="t">${i}${x}</p>`,s=x=>`<p class="s">${x}</p>`,b=(x,p)=>`<button type="button"${p?' class="p"':''}>${x}</button>`,Q='Fifth floor, facing south-east. The building across is two floors taller. What can I see tonight?';
+const free="Answered by TensorPass's free models, which may train on your question. After 3 answers it runs on your own AI account, on your plan.",own='Answered by your ChatGPT account, on your plan. Between Roofs pays nothing and never sees your key.';
+const ST=[
+['1. Never used',`<h3>Describe your view</h3>${s(free)}${b("I'm on the fifth floor facing south-east, and the building across is two floors taller")}${b('Pick three things for a seven year old')}${b("Why isn't Andromeda in my plan?")}<div class="f">Floor, direction, what blocks the sky</div>${b('Ask',1)}`],
+['2. Free answers in use',`${s(free)}${q(Q)}${t(ok,'Planned 18:30 to 22:00: 5 objects')}<p>Start with Saturn: it goes behind the tall building at 19:35.</p>${s('1 free answer left today')}<div class="f">Ask about this sky</div>${b('Ask',1)}`],
+['3. Free answers finished',`${q('And if I stay out until midnight?')}<h3>Your 3 free answers are used</h3><p>Your question is saved and goes out when you connect an account. The plan and the roof controls keep working without one.</p>${b('Sign in with TensorPass',1)}${b('Use my own AI with AI Wallet')}${b('Sign in with OpenRouter')}`],
+['4. Access needed',`${s(own)}${q('What about tomorrow?')}<h3>Approve this site in AI Wallet</h3><p>AI Wallet is asking if Between Roofs may use your account. Your question goes out after you approve.</p>${b('Open AI Wallet',1)}${b('Cancel')}`],
+['5. Tool running',`${s(own)}${q(Q)}${t(ok,'Measured the roof across: 17°')}${t(dot,'Checking what crosses your gap')}${s('The plan on the page stays as it is until the new one is ready.')}${b('Stop')}`],
+['6. No result',`${q('Any galaxies between 19:00 and 20:00?')}${t(ok,'Planned 19:00 to 20:00: no galaxies')}<p>No galaxy works in that hour. Andromeda is behind you in the west, and the Moon hides the fainter ones.</p><p>The Pleiades are in your gap at 19:00.</p>${b('Show the Pleiades')}${b('Find a night without the Moon')}`],
+['7. Error',`${q('What about tomorrow?')}<h3>The answer did not arrive</h3><p>Your AI account stopped responding. Your plan on the page has not changed.</p>${b('Try again',1)}${s('To change the night yourself, use the controls at the top of the page.')}`],
+['8. Stopped answer',`${q('Compare tonight with Friday')}${t(ok,'Planned tonight: 5 objects')}${t(stop,'Planning Friday: stopped')}<p>Tonight the Moon is in your gap until 21:35, so</p>${s('You stopped this answer. The page still shows tonight.')}${b('Ask again',1)}<div class="f">Ask about this sky</div>`]];
+for(const[k,n]of[['A','Direction A: Facades'],['B','Direction B: Timetable']]){const e=document.createElement('section');e.className='set '+k;e.innerHTML=`<h1>${n}</h1>`+ST.map(([a,h])=>`<article><h2>${a}</h2><div class="c">${h}</div></article>`).join('');document.body.append(e)}
+</script></body></html>
