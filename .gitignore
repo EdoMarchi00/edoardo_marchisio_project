@@ -3,5 +3,6 @@ node_modules
 .env*
 !.env.example
 .cache
+tests/e2e/shots
 next-env.d.ts
 *.tsbuildinfo
