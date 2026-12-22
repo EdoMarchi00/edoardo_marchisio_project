@@ -54,12 +54,17 @@ let loading = 0;
 const queue = [];
 const enter = async () => { if (loading >= 3) await new Promise((next) => queue.push(next)); loading += 1; };
 const leave = () => { loading -= 1; queue.shift()?.(); };
+// With a site key the SDK tells TensorPass once a visit. A run opens many new visits a minute and gets a 429 there.
+const noted = (page) => (message) => {
+  const { url } = message.location();
+  if (message.type() === 'error' && !url.endsWith('/api/mcp') && !url.endsWith('/_plan/explore/seen')) page.errors.push(message.text());
+};
 async function open(path, setup, viewport = { width: 1440, height: 900 }) {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce', bypassCSP: false });
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
   page.errors = [];
-  page.on('console', (message) => { const { url } = message.location(); if (message.type() === 'error' && !url.endsWith('/api/mcp')) page.errors.push(message.text()); });
+  page.on('console', noted(page));
   page.on('pageerror', (error) => page.errors.push(error.message));
   if (setup) await page.addInitScript(wallet, { scripts: {}, ...setup });
   await enter();
@@ -253,7 +258,7 @@ const motion = async () => {
   const page = await context.newPage();
   page.setDefaultTimeout(10_000);
   page.errors = [];
-  page.on('console', (message) => { if (message.type() === 'error') page.errors.push(message.text()); });
+  page.on('console', noted(page));
   page.on('pageerror', (error) => page.errors.push(error.message));
   await page.addInitScript(() => {
     window.grown = [];

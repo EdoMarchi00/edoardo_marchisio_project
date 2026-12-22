@@ -23,8 +23,8 @@ The keyboard moves the roofs and finds a city. A focused security review of the 
 
 ## Not verified
 
-- **No real model has answered yet.** It needs a connected account or a site key. The pen test with a model was not run either.
-- Free answers and the TensorPass sign in, which need the site key.
+- **No real model has answered yet.** It needs a person at the keyboard. The pen test with a model was not run either.
+- A free answer and the TensorPass sign in. The site key is set and the chat offers the free answers, but nobody has asked a question yet. The SDK leaves automated browsers out, so a person has to.
 - A screen reader. axe does not replace one.
 - Firefox, Safari and a real phone.
 - The times against another planetarium program or the real sky.
