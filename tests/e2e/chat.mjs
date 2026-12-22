@@ -96,6 +96,9 @@ const scenarios = {
     check('a follow-up keeps the roof and the telescope', await across(page) === '17' && (await page.inputValue('.controls .wide select')) === 'telescope' && (await page.inputValue('input[type=date]')) === '2026-12-23');
     await page.click('text=Undo');
     check('Undo goes back one answer', (await page.inputValue('input[type=date]')) === '2026-12-22' && await across(page) === '17');
+    await page.click('text=Disconnect');
+    await page.waitForFunction(() => !document.querySelector('.turns article'));
+    check('disconnecting clears the conversation', !(await page.isVisible('.answer')));
     await page.waitForFunction(() => location.search.includes('34.15.17.14.38'));
     const link = page.url();
     await page.goto(link);

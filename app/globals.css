@@ -138,7 +138,7 @@ input[type='range'] { width: 100%; height: 32px; accent-color: var(--lamp); curs
 .answer ul { padding-left: 18px; display: grid; gap: 4px; }
 .changed, .gate { border: 1px solid var(--edge); border-radius: 4px; padding: 14px; font-size: 14px; display: grid; gap: 10px; }
 .changed h3, .gate h3 { font-size: 15px; font-weight: 600; }
-.changed ul { list-style: none; padding: 0; color: var(--muted); }
+.changed ul { list-style: none; padding: 0; color: var(--muted); display: grid; gap: 6px; }
 .changed ins { text-decoration: none; color: var(--lamp); font-weight: 600; }
 .changed .line { justify-self: start; }
 .box { display: grid; gap: 8px; }
@@ -148,7 +148,9 @@ input[type='range'] { width: 100%; height: 32px; accent-color: var(--lamp); curs
 .chat > .inline { font-size: 13px; color: var(--muted); align-self: start; }
 
 /* AI Connect's own window, in this building's materials */
-.aiconnect { min-width: 0; --aic-font: var(--text), sans-serif; --aic-ink: var(--ink); --aic-muted: var(--muted); --aic-surface: var(--wall-2); --aic-ground: var(--wall); --aic-border: var(--edge); --aic-accent: var(--lamp); --aic-accent-ink: var(--lamp-ink); --aic-focus: var(--lamp); --aic-field-edge: var(--field-edge); --aic-radius: 4px; --aic-backdrop: rgb(5 3 2 / .7); }
+.aiconnect { min-width: 0; }
+/* Two selectors, because the SDK's own dark theme sets the same names later on the page. */
+.aiconnect[data-aic-theme] { --aic-font: var(--text), sans-serif; --aic-ink: var(--ink); --aic-muted: var(--muted); --aic-surface: var(--wall-2); --aic-ground: var(--wall); --aic-border: var(--edge); --aic-accent: var(--lamp); --aic-accent-ink: var(--lamp-ink); --aic-focus: var(--lamp); --aic-field-edge: var(--field-edge); --aic-radius: 4px; --aic-backdrop: rgb(5 3 2 / .7); }
 
 .page { max-width: 640px; margin: 0 auto; padding: 40px 20px 64px; display: grid; gap: 20px; }
 .page h1 { font-size: clamp(38px, 8vw, 60px); }
@@ -159,6 +161,8 @@ input[type='range'] { width: 100%; height: 32px; accent-color: var(--lamp); curs
 .page dd { margin: 0; }
 
 @media (max-width: 1180px) {
+  .ceiling > .line { order: 1; }
+  .ceiling > .controls { order: 2; width: 100%; }
   .street { grid-template-columns: minmax(0, 1fr); }
   .to-chat { display: inline-flex; align-items: center; min-height: 44px; }
   .chat { margin-top: 0; padding: 28px; border-top: 1px solid var(--edge); max-width: 760px; }

@@ -9,7 +9,7 @@ const display = Big_Shoulders({ subsets: ['latin'], weight: '800', variable: '--
 const text = Hanken_Grotesk({ subsets: ['latin'], weight: ['400', '600'], variable: '--text' });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL ?? 'http://localhost:3000'),
+  metadataBase: new URL(process.env.SITE_URL || 'http://localhost:3000'),
   title: { default: 'Between Roofs: what your balcony can see tonight', template: '%s | Between Roofs' },
   description: 'Set the roofs around your balcony or window and get a short plan: what crosses your gap of sky tonight, when, and where to look.',
   applicationName: 'Between Roofs',

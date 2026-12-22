@@ -29,7 +29,7 @@ export function PlanList({ view, plan, sources, shown, onTime, onAsk }: Props) {
   return (
     <section className="plan" aria-labelledby="plan-title">
       <header>
-        <h2 id="plan-title">{plan.stops.length ? `${COUNT[plan.stops.length]} to look at` : 'Nothing fits this gap'}</h2>
+        <h2 id="plan-title">{plan.stops.length ? `${COUNT[plan.stops.length]} to see from your balcony` : 'Nothing fits this gap'}</h2>
         <p>
           {plan.stops.length ? moonLine : plan.dark ? 'Lower a roof, turn to another side, or stay out longer.' : 'It does not get dark in these hours. Pick a later start or another night.'}
           {plan.startsLate && ` It is still light at ${view.start}, so the plan starts at ${plan.from}.`}

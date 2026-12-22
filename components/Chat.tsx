@@ -74,6 +74,14 @@ function Conversation({ readPage, onPlan, onAsk, changes, onUndo, draft, today, 
     }
   }), [client, hold, onAsk, send]);
 
+  // Another account must not receive what this one was asked. The SDK keeps the turns (tensorpass/aiconnect#639).
+  const answering = useRef<string | null>(null);
+  useEffect(() => client.subscribe((next) => {
+    const account = next.status === 'connected' ? `${next.providerName} ${next.account ?? 'wallet'}` : null;
+    if (answering.current && answering.current !== account) reset();
+    answering.current = account;
+  }), [client, reset]);
+
   // The free answers can end on the question itself: keep it for after the sign in.
   useEffect(() => {
     const last = turns.at(-1);
