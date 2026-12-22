@@ -35,6 +35,14 @@ export function ChatView({ who, turns, busy, error, gate, waiting, left, linkAll
     box.current?.focus();
   }, [draft]);
 
+  // A long conversation scrolls inside its own box, so the sky stays near. Bring the newest question up.
+  const log = useRef<HTMLDivElement>(null);
+  const count = turns.length;
+  useEffect(() => {
+    const newest = log.current?.querySelector<HTMLElement>('article:last-of-type');
+    if (newest) log.current!.scrollTop = newest.offsetTop;
+  }, [count]);
+
   const submit = (question: string) => { if (onAsk && question.trim()) { onAsk(question); setText(''); } };
   const famous = missing.find((item) => item.id === 'andromeda') ?? missing[0];
   const starters = [chatPolicy.sampleQuestions[0], chatPolicy.sampleQuestions[1], ...(famous ? [`Why isn't ${famous.name.replace(/ Galaxy$/, '')} in my plan?`] : [])];
@@ -43,61 +51,59 @@ export function ChatView({ who, turns, busy, error, gate, waiting, left, linkAll
 
   return (
     <aside id="chat" className="chat" aria-labelledby={`${id}-title`}>
-      <header>
-        <h2 id={`${id}-title`}>Describe your view</h2>
-        <p className="who">{who}{onSignOut && <> <button type="button" className="inline" onClick={onSignOut}>Disconnect</button></>}</p>
-      </header>
+      <div className="talk">
+        <header>
+          <h2 id={`${id}-title`}>Describe your view</h2>
+          <p className="who">{who}{onSignOut && <> <button type="button" className="inline" onClick={onSignOut}>Disconnect</button></>}</p>
+        </header>
+        <div className="exchange">
+          {(!gate || (gate.kind !== 'approve' && gate.kind !== 'signingIn' && !waiting)) && (
+            <form className="box" onSubmit={(event) => { event.preventDefault(); submit(text); }}>
+              <label className="hidden" htmlFor={`${id}-q`}>Ask about this sky</label>
+              <textarea id={`${id}-q`} ref={box} rows={1} maxLength={chatPolicy.maxInputLength} value={text} placeholder="Fourth floor, facing west, a wall on the left"
+                onChange={(event) => setText(event.target.value)}
+                onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); if (!busy) submit(text); } }} />
+              {busy ? <button type="button" className="line" onClick={onStop}>Stop</button> : <button type="submit" className="main" disabled={!onAsk}>Ask</button>}
+            </form>
+          )}
+          {empty && !gate && (
+            <div className="starters">
+                  {starters.map((question) => <button key={question} type="button" disabled={!onAsk} onClick={() => submit(question)}>{question}</button>)}
+            </div>
+          )}
+          <div ref={log} className="turns" role="log" tabIndex={turns.length ? 0 : undefined} aria-label="Conversation" aria-busy={busy}>
+            {turns.map((turn, index) => (
+              <article key={index}>
+                <p className="ask"><span className="hidden">You asked: </span>{turn.question}</p>
+                <Tools turn={turn} live={Boolean(busy) && turn === last} />
+                {turn.answer && <div className="answer"><Prose text={turn.answer} linkAllowed={linkAllowed} /></div>}
+                {turn.stopped && <p className="who">You stopped this answer. The page shows the last finished plan.</p>}
+              </article>
+            ))}
+            {waiting && <p className="ask"><span className="hidden">Waiting to be sent: </span>{waiting}</p>}
+          </div>
+          {changes && !busy && (
+            <section className="changed" aria-label="Changed on the page">
+              <h3>Changed on the page</h3>
+              <ul>{changes.map((change) => <li key={change.label}>{change.label}: <s><span className="hidden">was </span>{change.from}</s> <ins><span className="hidden">now </span>{change.to}</ins></li>)}</ul>
+              <button type="button" className="line" onClick={onUndo}>Undo</button>
+            </section>
+          )}
 
-      {empty && !gate && (
-        <div className="starters">
-          <p>Say your floor, your direction and what is in the way. The plan on the page changes with the answer.</p>
-          {starters.map((question) => <button key={question} type="button" disabled={!onAsk} onClick={() => submit(question)}>{question}</button>)}
+          {error && !gate && (
+            <section className="gate" role="alert">
+              <h3>The answer did not arrive</h3>
+              <p>{error}</p>
+              <p className="who">The plan on the page still works, and the controls at the top change it without the chat.</p>
+              <button type="button" className="main" onClick={onAskAgain}>Ask again</button>
+            </section>
+          )}
+          {last?.stopped && !busy && !gate && <button type="button" className="line" onClick={onAskAgain}>Ask again</button>}
+          {gate && <GateStep gate={gate} waiting={Boolean(waiting)} />}
+          {typeof left === 'number' && left > 0 && turns.length > 0 && !busy && <p className="who" role="status">{left === 1 ? '1 free answer left today' : `${left} free answers left today`}</p>}
+          {onReset && !busy && <button type="button" className="inline" onClick={onReset}>Start a new conversation</button>}
         </div>
-      )}
-
-      <div className="turns" role="log" aria-label="Conversation" aria-busy={busy}>
-        {turns.map((turn, index) => (
-          <article key={index}>
-            <p className="ask"><span className="hidden">You asked: </span>{turn.question}</p>
-            <Tools turn={turn} live={Boolean(busy) && turn === last} />
-            {turn.answer && <div className="answer"><Prose text={turn.answer} linkAllowed={linkAllowed} /></div>}
-            {turn.stopped && <p className="who">You stopped this answer. The page shows the last finished plan.</p>}
-          </article>
-        ))}
-        {waiting && <p className="ask"><span className="hidden">Waiting to be sent: </span>{waiting}</p>}
       </div>
-
-      {changes && !busy && (
-        <section className="changed" aria-label="Changed on the page">
-          <h3>Changed on the page</h3>
-          <ul>{changes.map((change) => <li key={change.label}>{change.label}: <s><span className="hidden">was </span>{change.from}</s> <ins><span className="hidden">now </span>{change.to}</ins></li>)}</ul>
-          <button type="button" className="line" onClick={onUndo}>Undo</button>
-        </section>
-      )}
-
-      {error && !gate && (
-        <section className="gate" role="alert">
-          <h3>The answer did not arrive</h3>
-          <p>{error}</p>
-          <p className="who">The plan on the page still works, and the controls at the top change it without the chat.</p>
-          <button type="button" className="main" onClick={onAskAgain}>Ask again</button>
-        </section>
-      )}
-      {last?.stopped && !busy && !gate && <button type="button" className="line" onClick={onAskAgain}>Ask again</button>}
-      {gate && <GateStep gate={gate} waiting={Boolean(waiting)} />}
-
-      {typeof left === 'number' && left > 0 && turns.length > 0 && !busy && <p className="who" role="status">{left === 1 ? '1 free answer left today' : `${left} free answers left today`}</p>}
-
-      {(!gate || (gate.kind !== 'approve' && gate.kind !== 'signingIn' && !waiting)) && (
-        <form className="box" onSubmit={(event) => { event.preventDefault(); submit(text); }}>
-          <label htmlFor={`${id}-q`}>Ask about this sky</label>
-          <textarea id={`${id}-q`} ref={box} rows={3} maxLength={chatPolicy.maxInputLength} value={text} placeholder="Fourth floor, facing west, a wall on the left"
-            onChange={(event) => setText(event.target.value)}
-            onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); if (!busy) submit(text); } }} />
-          {busy ? <button type="button" className="line" onClick={onStop}>Stop</button> : <button type="submit" className="main" disabled={!onAsk}>Ask</button>}
-        </form>
-      )}
-      {onReset && !busy && <button type="button" className="inline" onClick={onReset}>Start a new conversation</button>}
     </aside>
   );
 }

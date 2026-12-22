@@ -8,12 +8,13 @@ Production build, on this computer, Chrome 159, Windows 11.
 |---|---|
 | `next build`, type check, lint | No errors |
 | Astronomy and plan, `npm test` | 22 of 22 |
-| Chat in Chrome with a scripted wallet, `npm run test:chat` | 45 of 45 |
+| Chat in Chrome with a scripted wallet, `npm run test:chat` | 51 of 51 |
 | MCP server, `mcp-check.mjs` | 12 of 12 calls, no design finding |
 | Pen test of the MCP server, with the rate limit | 130 of 130 |
 | Pen test of the guards, 5 languages | 102 of 102 |
 | axe, WCAG 2.1 A and AA, at 375, 768 and 1440, and with the red screen | No issue |
-| Lighthouse mobile, two runs on the final build | Performance 97 and 97. Accessibility, best practices, SEO 100 |
+| Lighthouse mobile, two runs on the final build | Performance 96 and 94. Accessibility, best practices, SEO 100 |
+| Frame time while the evening plays, 1440 × 900 | Median 7 ms. With the processor slowed 4 times, 21 ms |
 | `npm audit` | 0 vulnerabilities |
 
 The keyboard moves the roofs and finds a city. A focused security review of the API routes, the policy and the chat left no open finding.

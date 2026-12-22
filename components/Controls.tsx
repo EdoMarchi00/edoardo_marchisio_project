@@ -6,8 +6,7 @@ import { DIRECTIONS, duration, DURATIONS, INSTRUMENTS, LIGHTS, type City, type I
 
 const STARTS = ['dusk', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00', '22:30', '23:00', '00:00', '01:00', '02:00', '03:00', '04:00', '05:00'];
 
-export function Controls({ view, today, onChange }: { view: View; today: string; onChange: (patch: Partial<View>) => void }) {
-  const [red, setRed] = useState(false);
+export function Controls({ view, today, red, onRed, onChange }: { view: View; today: string; red: boolean; onRed: (red: boolean) => void; onChange: (patch: Partial<View>) => void }) {
   useEffect(() => {
     document.documentElement.toggleAttribute('data-red', red);
   }, [red]);
@@ -52,7 +51,7 @@ export function Controls({ view, today, onChange }: { view: View; today: string;
           </select>
         </label>
       </form>
-      <button type="button" className="line" aria-pressed={red} onClick={() => setRed(!red)}>{red ? 'Normal screen' : 'Red screen'}</button>
+      <button type="button" className="line" aria-pressed={red} onClick={() => onRed(!red)}>{red ? 'Normal screen' : 'Red screen'}</button>
     </header>
   );
 }

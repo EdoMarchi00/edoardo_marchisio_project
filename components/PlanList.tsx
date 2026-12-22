@@ -10,9 +10,9 @@ import type { Sources } from './Site';
 const COUNT = ['Nothing', 'One thing', 'Two things', 'Three things', 'Four things', 'Five things', 'Six things', 'Seven things', 'Eight things'];
 const longDate = (date: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 
-interface Props { view: View; plan: Plan; sources: Sources; shown: number | null; onTime: (time: number) => void; onAsk: (text: string) => void }
+interface Props { view: View; plan: Plan; sources: Sources; shown: number | null; live: string; onPoint: (id: string | null) => void; onTime: (time: number) => void; onAsk: (text: string) => void }
 
-export function PlanList({ view, plan, sources, shown, onTime, onAsk }: Props) {
+export function PlanList({ view, plan, sources, shown, live, onPoint, onTime, onAsk }: Props) {
   const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no');
   const copy = async () => {
     try {
@@ -34,11 +34,10 @@ export function PlanList({ view, plan, sources, shown, onTime, onAsk }: Props) {
           {plan.stops.length ? moonLine : plan.dark ? 'Lower a roof, turn to another side, or stay out longer.' : 'It does not get dark in these hours. Pick a later start or another night.'}
           {plan.startsLate && ` It is still light at ${view.start}, so the plan starts at ${plan.from}.`}
         </p>
-        <a className="to-chat" href="#chat">Describe your view in words</a>
       </header>
       <ol className="windows">
         {plan.stops.map((stop) => (
-          <li key={stop.id}>
+          <li key={stop.id} className={live.split(' ').includes(stop.id) ? 'live' : undefined} onPointerEnter={() => onPoint(stop.id)} onPointerLeave={() => onPoint(null)} onFocus={() => onPoint(stop.id)} onBlur={() => onPoint(null)}>
             <Field id={stop.id} view={view} time={stop.at} />
             <button type="button" className="time" aria-pressed={shown === stop.at} onClick={() => onTime(stop.at)}><span className="hidden">Show the sky at </span>{stop.time}</button>
             <h3><Link href={`/object/${stop.id}`} prefetch={false}>{stop.name}</Link></h3>
@@ -47,7 +46,7 @@ export function PlanList({ view, plan, sources, shown, onTime, onAsk }: Props) {
           </li>
         ))}
       </ol>
-      {plan.stops.length > 0 && <p className="note">Each window is 6.5° of real sky, the width of 10×50 binoculars. Press a time to move the sky above.</p>}
+      {plan.stops.length > 0 && <p className="note">Each window is 6.5° of real sky, the width of 10×50 binoculars. It is lit while its object is in your gap. Point at one to see its way across the sky, press a time to go there.</p>}
 
       {plan.also.length > 0 && (
         <section className="out">

@@ -96,6 +96,11 @@ export function equatorOf(object: SkyObject, city: City, date: Date): [number, n
 
 // The gap -----------------------------------------------------------------------------------------
 /** How far across the view an azimuth falls: 0 is the left edge, 1 the right one, outside that is not in view. */
+/** How much daylight is left: 1 while the Sun is 6° down, 0 once it is 18° down. */
+export function duskOf(city: City, date: Date): number {
+  const [, altitude] = bodyPlace(Astronomy.Body.Sun, city, date);
+  return Math.min(1, Math.max(0, (altitude + 18) / 12));
+}
 export function across(view: View, azimuth: number): number {
   return ((azimuth - view.facing + 540) % 360 - 180) / WIDTH + 0.5;
 }

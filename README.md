@@ -12,7 +12,7 @@ A short plan of what you can see tonight from a city balcony or window, computed
 
 A beginner with binoculars and a balcony finds lists of what to see tonight. Most assume an open, dark sky. In a city, buildings hide part of the list, and street light and the Moon hide more. The beginner goes out, looks for Andromeda, and finds a wall.
 
-Between Roofs takes the view first. You drag five roofs until they match what you see, and the page lists what crosses the gap, in order, with a time and a direction. It also says why the famous objects are missing.
+Between Roofs takes the view first. You raise five buildings until they match what you see, and the page lists what crosses the gap, in order, with a time and a direction. It also says why the famous objects are missing.
 
 This works with no AI. Other tools handle a custom horizon too: Night Crazy, Telescopius and AstraView among them. What this one adds is the view in words and the short plan. The research is in [docs/research.md](docs/research.md). It has not been tested with users.
 
@@ -56,6 +56,7 @@ All are read only, over public data, with bounded inputs, a 16 KB body and 60 re
 - **Own interface, not a module.** The chat uses `useAiChat`, because the answer is the page changing. Every state is drawn at `/dev/chat-states` in development.
 - **One line says who answers and who pays**, and it changes with the account.
 - **No photos of nebulae.** Each window shows the real star field at the width of 10×50 binoculars. A photo would promise what binoculars do not show.
+- **Only what moves at night moves.** The sky turns, daylight goes, the neighbours' windows light up and go dark, and each object's window is lit while it is in your gap. "Play the evening" runs it all. With reduced motion set in the system, the page changes without animation.
 - **A red screen**, because the page is used outside in the dark.
 
 The full log is in [docs/decisions.md](docs/decisions.md), and what slowed me down in the SDK is in [docs/sdk-notes.md](docs/sdk-notes.md).

@@ -17,7 +17,7 @@ A custom horizon is **not** a novelty. The difference to prove is the input in w
 ## Main flow
 
 1. The page opens on an example already filled in: a balcony in Turin, facing south-east, tonight. It is useful before any input.
-2. The user changes city, date, direction, instrument, or drags a roof up or down. The plan updates at once, with no AI.
+2. The user changes city, date, direction, instrument, or raises or lowers a building. The plan updates at once, with no AI.
 3. The user opens the chat, or starts from an object ("Why not Andromeda?").
 4. They write what the controls cannot hold: "fifth floor, the building across is two floors taller, my daughter is seven, we have an hour".
 5. The tools compute. The skyline and the plan **on the page** change, and the changed values are listed with Undo.

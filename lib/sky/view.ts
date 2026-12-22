@@ -40,7 +40,7 @@ export const DURATIONS = [60, 120, 210, 300, 420];
 
 export const TURIN: City = { id: 3165524, name: 'Turin', country: 'Italy', lat: 45.07, lon: 7.687, tz: 'Europe/Rome' };
 export const exampleView = (date: string): View => ({
-  city: TURIN, date, start: '18:30', minutes: 210, facing: 135, roofs: [34, 15, 11, 14, 38], ceiling: 64, instrument: 'binoculars', light: 'city',
+  city: TURIN, date, start: '18:30', minutes: 210, facing: 135, roofs: [8, 6, 7, 5, 8], ceiling: 64, instrument: 'binoculars', light: 'city',
 });
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;

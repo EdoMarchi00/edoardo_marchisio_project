@@ -90,7 +90,7 @@ describe('the link', () => {
     expect(validDate('2026-02-30', '2026-12-22')).toBe(false);
   });
   it('lists what changed', () => {
-    expect(changesBetween(exampleView('2026-12-22'), night)).toEqual([{ label: 'Building across', from: '11°', to: '17°' }]);
+    expect(changesBetween({ ...night, roofs: [34, 15, 11, 14, 38] }, night)).toEqual([{ label: 'Building across', from: '11°', to: '17°' }]);
   });
 });
 

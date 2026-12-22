@@ -62,8 +62,9 @@ async function open(path, setup, viewport = { width: 1440, height: 900 }) {
   return page;
 }
 const ask = async (page, text) => { await page.fill('.box textarea', text); await page.click('.box button'); };
-const across = (page) => page.getAttribute('.roof-2 .handle', 'aria-valuenow');
+const across = (page) => page.getAttribute(ACROSS, 'aria-valuenow');
 const settled = (page) => page.waitForFunction(() => document.querySelector('.turns')?.getAttribute('aria-busy') === 'false');
+const ACROSS = '[role=spinbutton][aria-label^="Building across"]';
 const EVENING = '/?d=2026-12-22&r=34.15.11.14.38';
 
 const scenarios = {
@@ -165,16 +166,29 @@ const scenarios = {
   },
   async 'the page without the chat'() {
     const page = await open(EVENING);
-    await page.focus('.roof-2 .handle');
+    await page.focus(ACROSS);
     await page.keyboard.press('ArrowUp');
     await page.keyboard.press('PageUp');
     check('the keyboard raises a roof', await across(page) === '17', await across(page));
-    const box = await page.locator('.roof-2 .handle').boundingBox();
-    await page.mouse.move(box.x + box.width / 2, box.y + 22);
+    await page.click('[aria-label="Raise the building across"]');
+    await page.click('[aria-label="Lower the building across"]', { clickCount: 1 });
+    await page.click('[aria-label="Raise the building across"]');
+    check('one press of an arrow is one step', await across(page) === '19', await across(page));
+    await page.hover('[aria-label="Raise the building across"]');
     await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2, box.y - 178, { steps: 12 });
+    await page.waitForTimeout(900);
     await page.mouse.up();
-    check('dragging raises a roof', Number(await across(page)) === 39, await across(page));
+    const held = Number(await across(page));
+    await page.waitForTimeout(250);
+    check('a held arrow keeps going and stops when let go', held > 27 && Number(await across(page)) === held, String(held));
+    const clock = () => page.innerText('.clock');
+    const before = await clock();
+    await page.click('text=Play the evening');
+    await page.waitForFunction((was) => document.querySelector('.clock').textContent !== was, before);
+    await page.click('text=Pause');
+    const paused = await clock();
+    await page.waitForTimeout(500);
+    check('the evening plays and pauses', paused !== before && await clock() === paused, `${before} ${paused}`);
     await page.click('.value');
     await page.keyboard.type('sao paulo');
     await page.waitForSelector('.cities li');
@@ -188,6 +202,7 @@ const scenarios = {
   async 'accessibility and width'() {
     const pages = await Promise.all([
       [EVENING, 1440], [EVENING, 768], [EVENING, 375], ['/object/pleiades', 375], ['/dev/chat-states', 1440],
+      ['/', 1440], ['/', 375],
     ].map(async ([path, width]) => ({ path, width, page: await open(path, undefined, { width, height: 900 }) })));
     const audit = async (page) => {
       await page.waitForLoadState('networkidle').catch(() => {});

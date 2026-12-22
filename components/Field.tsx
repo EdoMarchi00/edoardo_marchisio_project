@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { equatorOf, getObject } from '@/lib/sky/engine';
 import type { View } from '@/lib/sky/view';
-import { tint } from './Scene';
 
+const tint = (colour: number) => (colour > 1.2 ? 'warm' : colour > 0.7 ? 'cream' : colour < 0 ? 'blue' : undefined);
 type Star = [number, number, number, number];
 interface Fields { fields: Record<string, Star[]>; belt: Star[] }
 let loading: Promise<Fields> | null = null;
@@ -12,7 +12,7 @@ let ready: Fields | null = null;
 // 108 KB of faint stars, loaded once the page is on screen.
 const load = () => { loading ??= import('@/data/fields.json').then((file) => (ready = file.default as unknown as Fields)); return loading; };
 
-export function Field({ id, view, time }: { id: string; view?: View; time?: number }) {
+export const Field = memo(function Field({ id, view, time }: { id: string; view?: View; time?: number }) {
   const [data, setData] = useState<Fields | null>(ready);
   useEffect(() => { if (!data) void load().then(setData); }, [data]);
   const object = getObject(id)!;
@@ -36,4 +36,4 @@ export function Field({ id, view, time }: { id: string; view?: View; time?: numb
       {object.kind === 'moon' && <circle className="moon" r=".27" />}
     </svg>
   );
-}
+});

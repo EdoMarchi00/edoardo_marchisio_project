@@ -27,3 +27,8 @@
 | 2026-12-22 | The chat starts again when the account changes | One account must not receive another's questions |
 | 2026-12-22 | Deploy instructions for Vercel, **not Cloudflare, as Edoardo asked** | The code already reads the headers Vercel sets |
 | 2026-12-22 | One issue draft, not two | The second point is a missing convenience, not a bug |
+| 2026-12-22 | All buildings start low, and arrows above and below a number set each one, **as Edoardo asked** | Dragging the roof line is gone |
+| 2026-12-22 | The arrows stay at street level | When they rose with the building, they left the pointer after two clicks |
+| 2026-12-22 | The chat sits under the controls, **as Edoardo asked** | A long conversation scrolls inside its box, so the sky stays near |
+| 2026-12-22 | Motion only for what moves in an evening | It shows how the gap works. No endless movement: it runs on arrival, on a change, or on Play |
+| 2026-12-22 | The sky is a canvas | A few hundred stars are drawn again on every frame |

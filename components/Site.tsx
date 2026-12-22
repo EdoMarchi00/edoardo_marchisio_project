@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import type { PlanFromChat } from '@/lib/ai/viewTools';
 import { planNight, type Plan, type PlanOptions } from '@/lib/sky/engine';
-import { changesBetween, toQuery, type Change, type View } from '@/lib/sky/view';
+import { changesBetween, MAX_ROOF, toQuery, type Change, type View } from '@/lib/sky/view';
 import { ChatShell } from './ChatView';
 import { Controls } from './Controls';
 import { PlanList } from './PlanList';
@@ -28,11 +28,17 @@ export function Site({ initialView, today, sources }: { initialView: View; today
   const current = useRef(state);
   useEffect(() => { current.current = state; }, [state]);
 
-  // While a roof is dragged the skyline moves at once and the plan follows when the browser has time.
+  // While a building grows the skyline moves at once and the plan follows when the browser has time.
   const settled = useDeferredValue(state);
   const plan = useMemo(() => planNight(settled.view, settled.options), [settled]);
-  const [picked, setPicked] = useState<number | null>(null);
-  const shown = !plan.dark ? null : picked !== null && picked >= plan.fromAt && picked <= plan.toAt ? picked : busiest(plan);
+  const [picked, setPicked] = useState<{ at: number; instant: boolean } | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [live, setLive] = useState('');
+  const [pointed, setPointed] = useState<string | null>(null);
+  const [red, setRed] = useState(false);
+  const kept = picked && picked.at >= plan.fromAt && picked.at <= plan.toAt ? picked : null;
+  const shown = !plan.dark ? null : kept?.at ?? busiest(plan);
+  const goTo = useCallback((at: number, instant = false) => { setPlaying(false); setPicked({ at, instant }); }, []);
 
   const [draft, setDraft] = useState({ text: '', count: 0 });
   const [changed, setChanged] = useState<{ before: PageState; changes: Change[] } | null>(null);
@@ -40,6 +46,11 @@ export function Site({ initialView, today, sources }: { initialView: View; today
 
   const change = useCallback((patch: Partial<View>) => {
     setState((now) => ({ ...now, view: { ...now.view, ...patch } }));
+    setChanged(null);
+  }, []);
+
+  const raise = useCallback((index: number, by: number) => {
+    setState((now) => ({ ...now, view: { ...now.view, roofs: now.view.roofs.map((roof, other) => (other === index ? Math.min(MAX_ROOF, Math.max(0, roof + by)) : roof)) } }));
     setChanged(null);
   }, []);
 
@@ -57,6 +68,7 @@ export function Site({ initialView, today, sources }: { initialView: View; today
     current.current = { view: next, options: nextOptions };
     setState(current.current);
     setPicked(null);
+    setPlaying(false);
     setChanged(changes.length ? { before, changes } : null);
   }, []);
   const undo = useCallback(() => setChanged((now) => { if (now) setState(now.before); return null; }), []);
@@ -67,13 +79,11 @@ export function Site({ initialView, today, sources }: { initialView: View; today
 
   return (
     <>
-      <Controls view={view} today={today} onChange={change} />
-      <main style={{ '--right-roof': view.roofs[4] } as React.CSSProperties}>
-        <Scene view={view} plan={plan} time={shown} onTime={setPicked} onRoofs={(roofs) => change({ roofs })} />
-        <div className="street">
-          <PlanList view={settled.view} plan={plan} sources={sources} shown={shown} onTime={setPicked} onAsk={askAbout} />
-          <Chat readPage={readPage} onPlan={onPlan} onAsk={onAsk} changes={changed?.changes ?? null} onUndo={undo} draft={draft} today={today} missing={plan.missing} />
-        </div>
+      <Controls view={view} today={today} red={red} onRed={setRed} onChange={change} />
+      <main>
+        <Chat readPage={readPage} onPlan={onPlan} onAsk={onAsk} changes={changed?.changes ?? null} onUndo={undo} draft={draft} today={today} missing={plan.missing} />
+        <Scene view={view} plan={plan} time={shown} instant={kept?.instant ?? false} playing={playing} red={red} pointed={pointed} onTime={goTo} onPlay={setPlaying} onRoof={raise} onLive={setLive} />
+        <PlanList view={settled.view} plan={plan} sources={sources} shown={shown} live={live} onPoint={setPointed} onTime={goTo} onAsk={askAbout} />
       </main>
       <p className="hidden" aria-live="polite">{changed ? 'The plan on the page changed.' : ''}</p>
     </>
